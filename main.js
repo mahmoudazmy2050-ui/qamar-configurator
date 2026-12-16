@@ -148,7 +148,12 @@ function buildCar(m) {
     const g = carProto.clone(true);
     const k = m.glbScale || 1;
     g.scale.setScalar(k);
-    g.position.y = -carProto.userData.minY * k;
+    g.position.y = 0; g.position.x = 0; g.position.z = 0;
+    g.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(g);
+    g.position.y = -bb.min.y;                 // sit the tyres exactly on the floor
+    g.position.x = -(bb.min.x + bb.max.x) / 2; // centre it on the origin
+    g.position.z = -(bb.min.z + bb.max.z) / 2;
     return g;
   }
   const g = new THREE.Group();
