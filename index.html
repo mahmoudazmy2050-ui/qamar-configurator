@@ -3,145 +3,355 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>QAMAR — realtime 3D configurator (concept)</title>
-<meta name="description" content="A realtime 3D car configurator concept: drag to orbit, repaint live, and a neon showroom flythrough. Built with three.js." />
+<title>QAMAR — a realtime 3D case study (concept)</title>
+<meta name="description" content="Case study: one car modelled in Blender, rendered live in three.js. Scroll to move the car through the scenes." />
 <style>
   :root{
-    --ink:#0a0c10; --paper:#f4f5f7; --dim:rgba(244,245,247,.62); --line:rgba(244,245,247,.16);
-    --accent:#7fe7ff; --accent2:#ff5d8f;
-    --pad: clamp(16px, 3.2vw, 34px);
+    --ink:#08090c; --paper:#f4f5f7; --dim:rgba(244,245,247,.60); --dimmer:rgba(244,245,247,.38);
+    --line:rgba(244,245,247,.14); --accent:#7fe7ff; --accent2:#ff5d8f;
+    --pad: clamp(18px, 4vw, 56px);
     --font: "Helvetica Neue", Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
-  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-  #gl.dragging{cursor:grabbing}
-  .vignette{position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.55) 100%)}
-  .grain{position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  img,video{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- canvas stage ---------- */
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(130% 100% at 62% 45%, transparent 38%, rgba(0,0,0,.62) 100%)}
+  .grain{position:fixed;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:overlay;z-index:1;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
 
-  header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
-    padding:var(--pad);z-index:5;gap:14px}
-  .brand{display:flex;align-items:baseline;gap:10px;font-weight:700;letter-spacing:.34em;font-size:13px}
-  .brand small{font-weight:400;letter-spacing:.16em;font-size:10px;color:var(--dim)}
-  nav{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,16,.42);backdrop-filter:blur(12px)}
-  nav button{appearance:none;border:0;background:transparent;color:var(--dim);font:inherit;font-size:12px;letter-spacing:.12em;
-    text-transform:uppercase;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.25s}
-  nav button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
-  nav button:hover{color:var(--paper)}
-  nav button[aria-selected="true"]:hover{color:var(--ink)}
+  /* ---------- nav ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    gap:18px;padding:calc(var(--pad) * .55) var(--pad);
+    background:linear-gradient(to bottom, rgba(8,9,12,.86), rgba(8,9,12,0));backdrop-filter:blur(6px)}
+  .brand{display:flex;align-items:baseline;gap:9px;font-weight:700;letter-spacing:.34em;font-size:13px}
+  .brand small{font-weight:400;letter-spacing:.18em;font-size:9.5px;color:var(--dim);text-transform:uppercase}
+  nav{display:flex;align-items:center;gap:clamp(10px,2vw,26px);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+  nav a{color:var(--dim);transition:color .2s;white-space:nowrap}
+  nav a:hover{color:var(--paper)}
+  nav a.live{color:var(--accent);border:1px solid rgba(127,231,255,.34);border-radius:999px;padding:8px 14px}
+  nav a.live:hover{background:rgba(127,231,255,.1)}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:30}
 
-  .hero{position:fixed;left:var(--pad);top:calc(var(--pad) + 54px);z-index:4;pointer-events:none;max-width:min(52ch,42vw)}
-  .eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
-  .model{font-size:clamp(34px,7.4vw,84px);line-height:.92;font-weight:700;letter-spacing:-.02em;margin:0}
-  .model span{display:block;font-size:.34em;font-weight:400;letter-spacing:.06em;color:var(--dim);margin-top:.7em}
-  .concept{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:10px;letter-spacing:.18em;
-    text-transform:uppercase;color:var(--accent);border:1px solid rgba(127,231,255,.34);border-radius:999px;padding:6px 11px}
-  .concept i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
+  main{position:relative;z-index:2}
 
-  .panel{position:fixed;z-index:5;background:rgba(10,12,16,.5);border:1px solid var(--line);border-radius:18px;
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-  .config{right:var(--pad);bottom:var(--pad);width:min(330px,calc(100vw - var(--pad)*2));padding:18px}
-  .config h3{margin:0 0 12px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);font-weight:500}
-  .swatches{display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap}
-  .sw{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.22);cursor:pointer;position:relative;transition:.2s}
-  .sw:hover{transform:translateY(-2px)}
-  .sw[aria-pressed="true"]{outline:1.5px solid var(--paper);outline-offset:3px}
-  .swatch-name{font-size:11px;color:var(--dim);margin:-8px 0 16px;letter-spacing:.08em}
-  .specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
-  .specs div{background:rgba(10,12,16,.72);padding:11px 12px}
-  .specs dt{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
-  .specs dd{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
-  .price{display:flex;align-items:flex-end;justify-content:space-between;margin-top:16px;gap:10px}
-  .price b{font-size:20px;letter-spacing:-.01em}
-  .price span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);max-width:14ch;line-height:1.5;text-align:right}
-  .models{left:50%;transform:translateX(-50%);bottom:var(--pad);display:flex;gap:2px;padding:5px}
-  .models button{appearance:none;border:0;background:transparent;color:var(--dim);font:inherit;font-size:11.5px;letter-spacing:.1em;
-    padding:10px 15px;border-radius:13px;cursor:pointer;transition:.22s;text-transform:uppercase;white-space:nowrap}
-  .models button[aria-selected="true"]{background:rgba(244,245,247,.1);color:var(--paper)}
-  .models button:hover{color:var(--paper)}
-  .hint{position:fixed;left:50%;bottom:calc(var(--pad) + 62px);transform:translateX(-50%);font-size:10px;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--dim);z-index:4;pointer-events:none;transition:opacity .6s}
-  .showroom-ui{position:fixed;left:var(--pad);bottom:var(--pad);z-index:5;display:none;max-width:34ch}
-  .showroom-ui p{margin:0 0 12px;font-size:12px;line-height:1.65;color:var(--dim)}
-  .ghost{appearance:none;border:1px solid var(--line);background:rgba(10,12,16,.4);color:var(--paper);font:inherit;font-size:11px;
-    letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(10px)}
-  .ghost:hover{border-color:rgba(244,245,247,.4)}
-  body[data-view="showroom"] .config,body[data-view="showroom"] .models,body[data-view="showroom"] .hero,body[data-view="showroom"] .hint{display:none}
-  body[data-view="showroom"] .showroom-ui{display:block}
-  #fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .34s ease;z-index:6}
-  #fade.on{opacity:1}
-  .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);z-index:9;transition:opacity .5s}
-  .loading p{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--dim)}
-  .loading.done{opacity:0;pointer-events:none}
+  /* ---------- shared type ---------- */
+  .label{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--dimmer);margin:0 0 18px}
+  .label b{color:var(--accent);font-weight:500}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:.94}
+  .lede{color:var(--dim);font-size:clamp(14px,1.15vw,16.5px);line-height:1.72;max-width:46ch;margin:26px 0 0}
+  .rule{height:1px;background:var(--line);border:0;margin:0}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+    padding:calc(var(--pad) * 2.6) var(--pad) calc(var(--pad) * 1.4);position:relative}
+  .hero h1{font-size:clamp(56px,15vw,210px);letter-spacing:-.055em;line-height:.82}
+  .hero h1 em{font-style:normal;display:block;font-size:clamp(15px,1.55vw,22px);letter-spacing:.02em;line-height:1.35;
+    font-weight:400;color:var(--dim);margin-top:clamp(14px,2vw,26px);max-width:34ch}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(22px,3vw,38px)}
+  .tags span{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+  .concept{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(127,231,255,.32);
+    border-radius:999px;padding:7px 12px}
+  .concept i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .cue{position:absolute;left:var(--pad);bottom:calc(var(--pad) * .8);font-family:var(--mono);font-size:9.5px;
+    letter-spacing:.24em;text-transform:uppercase;color:var(--dimmer);display:flex;align-items:center;gap:10px}
+  .cue span{width:34px;height:1px;background:var(--line);display:block}
+
+  /* ---------- generic section shell ---------- */
+  section.block{padding:clamp(90px,14vh,190px) var(--pad);position:relative}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(28px,5vw,90px);align-items:start;
+    max-width:1500px;margin:0 auto}
+  .split.right{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
+  .col-text{max-width:52ch}
+
+  /* statement */
+  .statement h2{font-size:clamp(26px,4.2vw,62px);line-height:1.04;letter-spacing:-.035em;max-width:20ch}
+  .statement .body{color:var(--dim);font-size:clamp(14px,1.1vw,16px);line-height:1.75;max-width:52ch}
+  .statement .body p{margin:0 0 18px}
+
+  /* model sections */
+  .modelsec{min-height:96svh;display:flex;align-items:center}
+  .modelsec .num{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--accent);margin:0 0 14px}
+  .modelsec h2{font-size:clamp(38px,6.4vw,96px);letter-spacing:-.045em}
+  .modelsec .sub{color:var(--dim);font-size:clamp(13px,1.1vw,16px);letter-spacing:.02em;margin:10px 0 0}
+  .modelsec p.copy{color:var(--dim);font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.75;margin:24px 0 0;max-width:44ch}
+  .kpis{display:flex;gap:clamp(18px,3vw,42px);margin:30px 0 0;flex-wrap:wrap}
+  .kpis div{border-top:1px solid var(--line);padding-top:12px;min-width:78px}
+  .kpis dt{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dimmer);margin:0 0 7px}
+  .kpis dd{margin:0;font-size:clamp(17px,1.6vw,22px);font-weight:600;letter-spacing:-.01em}
+  .paintrow{display:flex;align-items:center;gap:10px;margin-top:26px}
+  .paintrow .sw{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.22);cursor:pointer;transition:transform .18s}
+  .paintrow .sw:hover{transform:translateY(-2px)}
+  .paintrow .sw[aria-pressed="true"]{outline:1.5px solid var(--paper);outline-offset:3px}
+  .paintrow em{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-left:8px}
+
+  /* made with */
+  .made .panes{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(16px,2vw,26px);align-items:stretch}
+  .pane{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(12,14,19,.72);backdrop-filter:blur(10px)}
+  .pane header{position:static;padding:12px 16px;background:transparent;backdrop-filter:none;display:flex;
+    justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-family:var(--mono);
+    font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dimmer)}
+  .pane header b{color:var(--dim);font-weight:500}
+  .pane .media{position:relative;aspect-ratio:4/5;background:#0b0d12}
+  .pane .media img,.pane .media video{width:100%;height:100%;object-fit:cover}
+  .pane .media .clipbadge{position:absolute;left:12px;bottom:12px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--paper);background:rgba(8,9,12,.7);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+  .pane .body{padding:16px}
+  .pane .body p{margin:0;color:var(--dim);font-size:13px;line-height:1.7}
+  .steps{list-style:none;margin:26px 0 0;padding:0;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding:0 0 20px 42px;color:var(--dim);font-size:13.5px;line-height:1.65;
+    border-left:1px solid var(--line);margin-left:9px}
+  .steps li:last-child{border-left-color:transparent;padding-bottom:0}
+  .steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:-13px;top:-2px;width:26px;height:26px;
+    border-radius:50%;background:var(--ink);border:1px solid var(--line);color:var(--accent);font-family:var(--mono);
+    font-size:9.5px;display:grid;place-items:center}
+  .steps li b{display:block;color:var(--paper);font-weight:600;margin-bottom:4px}
+
+  /* spec table */
+  .spectable{width:100%;border-collapse:collapse;max-width:920px;margin:34px auto 0}
+  .spectable th,.spectable td{text-align:left;padding:16px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .spectable th{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dimmer);font-weight:400}
+  .spectable td:first-child{color:var(--paper);font-weight:600;letter-spacing:-.01em}
+  .spectable td{color:var(--dim)}
+
+  /* gallery */
+  .gallery .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,18px);margin-top:38px}
+  .gallery figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0d12}
+  .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .6s ease}
+  .gallery figure:hover img{transform:scale(1.03)}
+  .gallery figcaption{padding:11px 14px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer)}
+
+  /* footer */
+  footer{padding:clamp(70px,10vh,130px) var(--pad) calc(var(--pad) * 1.1);border-top:1px solid var(--line);
+    background:linear-gradient(to bottom, rgba(8,9,12,.55), rgba(8,9,12,.94))}
+  footer .fin{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,4vw,70px);max-width:1300px;margin:0 auto}
+  footer h2{font-size:clamp(30px,5vw,72px);letter-spacing:-.04em}
+  footer .meta{color:var(--dim);font-size:13px;line-height:1.8}
+  footer .meta p{margin:0 0 14px}
+  footer .fine{max-width:1300px;margin:clamp(40px,6vw,80px) auto 0;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:9px;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--dimmer)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- phone ---------- */
   @media (max-width: 860px){
-    .hero{max-width:none;top:calc(var(--pad) + 46px);bottom:auto;left:var(--pad);right:var(--pad)}
-    .model{font-size:clamp(30px,10vw,44px)}
-    .model span{font-size:.36em}
-    .config{left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 58px);width:auto;padding:14px}
-    .specs{grid-template-columns:repeat(4,1fr)}
-    .specs div{padding:9px 8px}
-    .specs dd{font-size:13px}
-    .models{bottom:var(--pad);width:calc(100vw - var(--pad)*2);justify-content:space-between;overflow-x:auto}
-    .models button{padding:10px 9px;font-size:10.5px}
-    .hint{display:none}
-    .swatches{gap:7px}
-    .sw{width:26px;height:26px}
+    #gl{height:52svh;bottom:auto}
+    main{padding-top:0}
+    .hero{min-height:100svh;justify-content:flex-end;padding-bottom:calc(var(--pad) * 1.2)}
+    .hero h1{font-size:clamp(52px,20vw,96px)}
+    .cue{display:none}
+    .split,.split.right,.made .panes,footer .fin{grid-template-columns:1fr;gap:22px}
+    .modelsec{min-height:0;padding-top:46px;padding-bottom:46px;align-items:flex-start}
+    section.block{background:linear-gradient(to bottom, rgba(8,9,12,.86), rgba(8,9,12,.94));
+      backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+    .gallery .grid{grid-template-columns:1fr 1fr}
+    .gallery figure:first-child{grid-column:1 / -1}
+    .spectable th,.spectable td{padding:12px 8px;font-size:12.5px}
+    nav{gap:12px;font-size:9px;letter-spacing:.12em}
+    nav a:nth-child(2),nav a:nth-child(3){display:none}
   }
 </style>
 </head>
-<body data-view="studio">
+<body>
+<div id="progress"></div>
 <canvas id="gl"></canvas>
 <div class="vignette"></div>
 <div class="grain"></div>
 
 <header>
-  <div class="brand">QAMAR <small>concept</small></div>
-  <nav role="tablist" aria-label="Views">
-    <button role="tab" id="tab-studio" aria-selected="true">Studio</button>
-    <button role="tab" id="tab-showroom" aria-selected="false">Showroom</button>
+  <a class="brand" href="#top">QAMAR <small>concept</small></a>
+  <nav aria-label="Sections">
+    <a href="#stack">Full Stack</a>
+    <a href="#made">UI-UX</a>
+    <a href="#specs">3D-WebGL</a>
+    <a class="live" href="#live">Live site ↗</a>
   </nav>
 </header>
 
-<section class="hero" aria-live="polite">
-  <p class="eyebrow">Realtime 3D configurator</p>
-  <h1 class="model" id="model-name">Q1<span id="model-sub">Coupé · dual motor</span></h1>
-  <div class="concept"><i></i> Concept demo · not a real product</div>
-</section>
+<main>
+  <!-- HERO -->
+  <section class="hero" id="top" data-scene="studio" data-az="-0.62" data-el="0.12" data-dist="10.4" data-paint="0" data-look="0.78">
+    <p class="label">Case study <b>/</b> 2026 <b>/</b> concept</p>
+    <h1>QAMAR<em>A realtime 3D configurator, built in the open. One car modelled in Blender, one scene in three.js — no video, no baked frames. Scroll to move it through the scenes.</em></h1>
+    <div class="tags"><span>Blender</span><span>three.js</span><span>WebGL</span><span>glTF</span><span>Static hosting</span></div>
+    <div class="concept"><i></i> Concept demo · not a real product</div>
+    <div class="cue"><span></span>Scroll</div>
+  </section>
 
-<aside class="panel config" aria-label="Configure">
-  <h3>Paint</h3>
-  <div class="swatches" id="swatches" role="group" aria-label="Paint colour"></div>
-  <p class="swatch-name" id="swatch-name">Nebula White</p>
-  <dl class="specs">
-    <div><dt>Power</dt><dd id="spec-power">—</dd></div>
-    <div><dt>0–100</dt><dd id="spec-accel">—</dd></div>
-    <div><dt>Range</dt><dd id="spec-range">—</dd></div>
-    <div><dt>Drive</dt><dd id="spec-drive">—</dd></div>
-  </dl>
-  <div class="price">
-    <b id="spec-price">—</b>
-    <span>Illustrative figure, concept only</span>
-  </div>
-</aside>
+  <!-- FULL STACK -->
+  <section class="block statement" id="stack" data-scene="studio" data-az="0.42" data-el="0.06" data-dist="9.6" data-paint="0" data-look="0.72">
+    <div class="split">
+      <div class="col-text reveal">
+        <p class="label">Full Stack</p>
+        <h2>Everything on this page is generated, not recorded.</h2>
+      </div>
+      <div class="col-text reveal">
+        <div class="body">
+          <p>The car is a real mesh. It was modelled in Blender from a scripted loft, cut with boolean wheel arches, then exported as a single glTF file — body, glass, wheels, lights, one shared paint material.</p>
+          <p>This page loads that file once and renders it with three.js: a studio environment built from lights and a floor, a metal-clearcoat paint shader the swatches drive, and a second scene — the neon tunnel — for the reveal.</p>
+          <p>No backend, no build step, no video. The whole thing is three static files served from GitHub Pages, and it runs at whatever frame rate your device can hold.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<div class="panel models" id="models" role="tablist" aria-label="Models"></div>
+  <!-- MODELS -->
+  <section class="block modelsec" id="q1" data-scene="studio" data-az="-0.95" data-el="0.10" data-dist="9.2" data-paint="0" data-look="0.74">
+    <div class="split">
+      <div class="col-text reveal">
+        <p class="num">01 / 03</p>
+        <h2>Q1</h2>
+        <p class="sub">Coupé · dual motor</p>
+        <p class="copy">The short one. A single volume lofted through fourteen cross-sections, with the greenhouse modelled as its own piece so the glass reads as glass and the roof keeps the body colour.</p>
+        <dl class="kpis">
+          <div><dt>Power</dt><dd>470 kW</dd></div>
+          <div><dt>0–100</dt><dd>2.9 s</dd></div>
+          <div><dt>Range</dt><dd>520 km</dd></div>
+          <div><dt>Drive</dt><dd>AWD</dd></div>
+        </dl>
+        <div class="paintrow" data-paintrow="0" aria-label="Paint for Q1"></div>
+      </div>
+    </div>
+  </section>
 
-<p class="hint" id="hint">Drag to orbit</p>
+  <section class="block modelsec" id="q2" data-scene="studio" data-az="0.28" data-el="0.04" data-dist="10.0" data-paint="3" data-look="0.74">
+    <div class="split right">
+      <div class="col-text reveal">
+        <p class="num">02 / 03</p>
+        <h2>Q2</h2>
+        <p class="sub">Sedan · long range</p>
+        <p class="copy">The long one. A stretched stance, a lower nose and a heavier rear volume, set in a paint that holds the highlight along the shoulder line instead of scattering it.</p>
+        <dl class="kpis">
+          <div><dt>Power</dt><dd>410 kW</dd></div>
+          <div><dt>0–100</dt><dd>3.6 s</dd></div>
+          <div><dt>Range</dt><dd>690 km</dd></div>
+          <div><dt>Drive</dt><dd>RWD</dd></div>
+        </dl>
+        <div class="paintrow" data-paintrow="3" aria-label="Paint for Q2"></div>
+      </div>
+    </div>
+  </section>
 
-<div class="showroom-ui">
-  <p>The same car, driven through a neon tunnel into the showroom. Realtime, no video.</p>
-  <button class="ghost" id="replay">Replay flythrough</button>
-</div>
+  <section class="block modelsec" id="q3" data-scene="studio" data-az="1.02" data-el="0.16" data-dist="10.6" data-paint="4" data-look="0.86">
+    <div class="split">
+      <div class="col-text reveal">
+        <p class="num">03 / 03</p>
+        <h2>Q3</h2>
+        <p class="sub">SUV · seven seats</p>
+        <p class="copy">The tall one. Raised ride height, a deeper body and the largest wheels of the three, seen from higher up so the roof and the shoulder read together.</p>
+        <dl class="kpis">
+          <div><dt>Power</dt><dd>520 kW</dd></div>
+          <div><dt>0–100</dt><dd>4.1 s</dd></div>
+          <div><dt>Range</dt><dd>610 km</dd></div>
+          <div><dt>Drive</dt><dd>AWD</dd></div>
+        </dl>
+        <div class="paintrow" data-paintrow="4" aria-label="Paint for Q3"></div>
+      </div>
+    </div>
+  </section>
 
-<div id="fade"></div>
-<div class="loading" id="loading"><p>Loading scene</p></div>
+  <!-- MADE WITH -->
+  <section class="block made" id="made" data-scene="studio" data-az="-1.35" data-el="0.20" data-dist="11.2" data-paint="0" data-look="0.80">
+    <div class="split">
+      <div class="col-text reveal">
+        <p class="label">UI-UX <b>/</b> how it was made</p>
+        <h2 style="font-size:clamp(26px,3.6vw,52px)">The clay render and the live scene, side by side.</h2>
+        <ol class="steps">
+          <li><b>Model</b>A lofted body, boolean wheel arches, a separate glasshouse and 24 parts for the wheels — scripted in Blender so it can be rebuilt from numbers.</li>
+          <li><b>Bake</b>Exported to glTF with transforms applied, materials named so the page can find the paint and the glass and leave everything else alone.</li>
+          <li><b>Light</b>A studio environment built in code — two rim lights, a soft key, a floor with a contact shadow — so nothing needs an HDR download.</li>
+          <li><b>Drive</b>Scroll position feeds the camera and the paint. The viewport is pinned, so the car moves through the scenes while the page reads.</li>
+        </ol>
+      </div>
+      <div class="panes reveal">
+        <figure class="pane" style="margin:0">
+          <header><b>Blender</b><span>clay · cycles</span></header>
+          <div class="media">
+            <!-- CLIP SLOT: drop clay-loop.mp4 beside index.html and the poster is replaced automatically. -->
+            <video id="clayClip" poster="./clay.png" muted loop playsinline autoplay preload="none">
+              <source src="./clay-loop.mp4" type="video/mp4" />
+            </video>
+            <span class="clipbadge">Clay pass</span>
+          </div>
+        </figure>
+        <figure class="pane" style="margin:0">
+          <header><b>Browser</b><span>three.js · live</span></header>
+          <div class="media">
+            <img src="./front.png" alt="The car rendered in the live three.js scene" />
+            <span class="clipbadge">Realtime</span>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section class="block" id="specs" data-scene="showroom" data-az="0.0" data-el="0.12" data-dist="10.4" data-paint="0" data-look="0.78">
+    <div style="max-width:1500px;margin:0 auto">
+      <p class="label reveal">3D-WebGL <b>/</b> the numbers</p>
+      <h2 class="reveal" style="font-size:clamp(26px,3.4vw,48px);max-width:22ch">One body, three trims, one draw call per material.</h2>
+      <table class="spectable reveal">
+        <thead><tr><th>Trim</th><th>Body</th><th>Power</th><th>0–100</th><th>Range</th><th>Drive</th></tr></thead>
+        <tbody>
+          <tr><td>Q1</td><td>Coupé</td><td>470 kW</td><td>2.9 s</td><td>520 km</td><td>AWD</td></tr>
+          <tr><td>Q2</td><td>Sedan</td><td>410 kW</td><td>3.6 s</td><td>690 km</td><td>RWD</td></tr>
+          <tr><td>Q3</td><td>SUV</td><td>520 kW</td><td>4.1 s</td><td>610 km</td><td>AWD</td></tr>
+        </tbody>
+      </table>
+      <p class="reveal" style="color:var(--dimmer);font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:20px">
+        Illustrative figures. One body is modelled; the three trims are paint and stance studies.
+      </p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="block gallery" data-scene="showroom" data-az="0.0" data-el="0.12" data-dist="10.4" data-paint="0" data-look="0.78">
+    <div style="max-width:1500px;margin:0 auto">
+      <p class="label reveal">Renders</p>
+      <h2 class="reveal" style="font-size:clamp(24px,3vw,42px);max-width:20ch">Straight out of Blender, before any of it was realtime.</h2>
+      <div class="grid reveal">
+        <figure><img src="./side.png" alt="Clay side view of the car" /><figcaption>Side · clay</figcaption></figure>
+        <figure><img src="./front.png" alt="Three quarter view of the car" /><figcaption>Three quarter</figcaption></figure>
+        <figure><img src="./clay.png" alt="Clay render of the car" /><figcaption>Clay pass · Cycles</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="live" data-scene="showroom" data-az="0.0" data-el="0.10" data-dist="10.0" data-paint="0" data-look="0.78">
+    <div class="fin">
+      <div class="reveal">
+        <p class="label">The end of the scroll</p>
+        <h2>Built in Blender.<br />Shipped as three files.</h2>
+      </div>
+      <div class="meta reveal">
+        <p>This is a concept demo, not a real product. The prices are illustrative, there is nothing to buy, and there are no contact details on purpose — it exists to show the work.</p>
+        <p>Modelled, rendered and coded by hand: Blender 4.5 for the mesh and the clay passes, three.js for the realtime scene, GitHub Pages for the hosting.</p>
+        <p><a href="#top" style="border-bottom:1px solid var(--line)">Back to the top ↑</a></p>
+      </div>
+    </div>
+    <div class="fine">
+      <span>QAMAR · concept</span>
+      <span>Blender + three.js</span>
+      <span>No contact details, by design</span>
+    </div>
+  </footer>
+</main>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }
 </script>
-<script type="module" src="./main.js?v=16"></script>
+<script type="module" src="./main.js?v=20"></script>
 </body>
 </html>
