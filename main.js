@@ -60,7 +60,7 @@ const rimB = new THREE.PointLight(0xff5d8f, 34, 24, 2); rimB.position.set(6.2, 2
 
 const floor = new THREE.Mesh(
   new THREE.CircleGeometry(26, 64),
-  new THREE.MeshStandardMaterial({ color: 0x0d1116, roughness: 0.22, metalness: 0.9, envMapIntensity: 0.9 })
+  new THREE.MeshStandardMaterial({ color: 0x0d1116, roughness: 0.44, metalness: 0.55, envMapIntensity: 0.6 })
 );
 floor.rotation.x = -Math.PI / 2; studio.add(floor);
 
@@ -166,7 +166,7 @@ const sections = [...document.querySelectorAll('[data-scene]')].map((el) => ({
   el2: parseFloat(el.dataset.el),
   dist: parseFloat(el.dataset.dist),
   look: parseFloat(el.dataset.look),
-  lookx: parseFloat(el.dataset.lookx || '-1.55'),
+  lookx: parseFloat(el.dataset.lookx || '-1.35'),
   paint: parseInt(el.dataset.paint, 10) || 0
 }));
 
@@ -262,7 +262,7 @@ function frame() {
   if (showCar) showCar.rotation.y = Math.PI * 0.10 + Math.sin(spin * 0.7) * 0.18;
 
   if (sceneMix < 0.5) {
-    const r = cur.dist;
+    const r = cur.dist * (window.innerWidth <= 860 ? 1 : 1.1);
     const cx = Math.sin(cur.az) * r * Math.cos(cur.el);
     const cz = Math.cos(cur.az) * r * Math.cos(cur.el);
     const cy = Math.sin(cur.el) * r + 1.1;
