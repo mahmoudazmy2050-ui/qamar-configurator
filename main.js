@@ -123,7 +123,7 @@ const headMat = new THREE.MeshBasicMaterial({ color: 0xf2fbff });
 const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2f4d });
 
 let carProto = null;
-new GLTFLoader().load('./car%20(2).glb', (g) => {
+new GLTFLoader().load('./car.glb', (g) => {
   const proto = g.scene;
   proto.traverse((o) => {
     if (!o.isMesh) return;
@@ -137,7 +137,7 @@ new GLTFLoader().load('./car%20(2).glb', (g) => {
   proto.userData.len = size.x; proto.userData.minY = box.min.y;
   carProto = proto;
   setCar(activeModel);
-}, undefined, (e) => console.warn('car.glb not loaded, keeping procedural car', e));
+}, undefined, (e) => console.warn('car.glb failed to load', e));
 
 let car = new THREE.Group();
 studio.add(car);
