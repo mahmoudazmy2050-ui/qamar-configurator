@@ -76,8 +76,8 @@ studio.environment = envMap;
 studio.fog = new THREE.Fog(0x0a0c10, 14, 34);
 
 const studioCam = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-const camTarget = new THREE.Vector3(0, 0.78, 0);
-let azimuth = -0.55, elevation = 0.14, distance = 7.6;
+const camTarget = new THREE.Vector3(0, 0.82, 0);
+let azimuth = -0.55, elevation = 0.13, distance = 10.6;
 
 studio.add(new THREE.HemisphereLight(0x9fb6ff, 0x0a0c10, 0.35));
 const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(4.5, 8, 6.5); studio.add(key);
@@ -129,7 +129,7 @@ function buildCar(m) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(extrude(m.profile, m.width, 0.075), paintMat);
   g.add(body);
-  const glass = new THREE.Mesh(extrude(m.glass, m.width * 0.94, 0.02), glassMat);
+  const glass = new THREE.Mesh(extrude(m.glass, m.width * 1.012, 0.015), glassMat);
   g.add(glass);
   // light bars
   const nose = Math.min(...m.profile.map(p => p[0]));
@@ -139,10 +139,10 @@ function buildCar(m) {
   const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, m.width * 0.66), tailMat);
   tailBar.position.set(tail - 0.14, 0.78, 0); g.add(tailBar);
   // wheels
-  const tyreGeo = new THREE.TorusGeometry(m.wheelR * 0.76, m.wheelR * 0.29, 10, 24);
-  const rimGeo = new THREE.CylinderGeometry(m.wheelR * 0.5, m.wheelR * 0.5, m.wheelR * 0.34, 22);
+  const tyreGeo = new THREE.TorusGeometry(m.wheelR * 0.74, m.wheelR * 0.26, 12, 28);
+  const rimGeo = new THREE.CylinderGeometry(m.wheelR * 0.62, m.wheelR * 0.62, m.wheelR * 0.42, 24);
   rimGeo.rotateX(Math.PI / 2);
-  const spokeGeo = new THREE.BoxGeometry(m.wheelR * 0.44, m.wheelR * 0.06, m.wheelR * 0.12);
+  const spokeGeo = new THREE.BoxGeometry(m.wheelR * 0.56, m.wheelR * 0.07, m.wheelR * 0.16);
   const xw = m.wheelbase / 2, zw = m.width / 2 - 0.02;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const w = new THREE.Group();
@@ -304,7 +304,7 @@ function resize() {
   // portrait: pull the camera back and widen so the car stays whole in a vertical crop
   const portrait = aspect < 0.85;
   studioCam.fov = portrait ? 46 : 34;
-  distance = portrait ? 10.4 : 7.6;
+  distance = portrait ? 13.2 : 10.6;
   studioCam.updateProjectionMatrix();
   showCam.aspect = aspect; showCam.fov = portrait ? 62 : 46; showCam.updateProjectionMatrix();
 }
@@ -320,7 +320,7 @@ function frame() {
   const az = azimuth + userTurn + autoRot;
   studioCam.position.set(
     camTarget.x + Math.sin(az) * Math.cos(elevation) * distance,
-    camTarget.y + Math.sin(elevation) * distance + 0.55,
+    camTarget.y + Math.sin(elevation) * distance + 0.35,
     camTarget.z + Math.cos(az) * Math.cos(elevation) * distance
   );
   studioCam.lookAt(camTarget);
