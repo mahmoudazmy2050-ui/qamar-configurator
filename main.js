@@ -143,10 +143,11 @@ for (let i = 0; i < RINGS; i++) {
 const showFloor = new THREE.Mesh(new THREE.PlaneGeometry(90, 240),
   new THREE.MeshStandardMaterial({ color: 0x05080c, metalness: 0.95, roughness: 0.12, envMapIntensity: 1.1 }));
 showFloor.rotation.x = -Math.PI / 2; showFloor.position.y = -3.6; show.add(showFloor);
-const showKey = new THREE.PointLight(0xbfe9ff, 90, 60, 2); showKey.position.set(0, 6, -TUNNEL_LEN - 4); show.add(showKey);
-const showKey2 = new THREE.PointLight(0xff6f9a, 40, 50, 2); showKey2.position.set(7, 3, -TUNNEL_LEN + 6); show.add(showKey2);
-const platform = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, 0.25, 48),
-  new THREE.MeshStandardMaterial({ color: 0x0b0f14, metalness: 0.9, roughness: 0.25 }));
+const showKey = new THREE.PointLight(0xbfe9ff, 150, 70, 2); showKey.position.set(0, 6, -TUNNEL_LEN - 4); show.add(showKey);
+const showKey2 = new THREE.PointLight(0xff6f9a, 55, 50, 2); showKey2.position.set(7, 3, -TUNNEL_LEN + 6); show.add(showKey2);
+const showFill = new THREE.PointLight(0xffffff, 80, 46, 2); showFill.position.set(-5, 2.5, -TUNNEL_LEN + 3); show.add(showFill);
+const platform = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.25, 48),
+  new THREE.MeshStandardMaterial({ color: 0x070a0d, metalness: 0.6, roughness: 0.5 }));
 platform.position.set(0, -3.72, -TUNNEL_LEN - 6); show.add(platform);
 
 const SHOW_Y = -3.58, SHOW_Z = -TUNNEL_LEN - 6;
