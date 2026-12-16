@@ -273,9 +273,9 @@ function frame() {
     studioCam.lookAt(camTarget);
     renderer.render(studio, studioCam);
   } else {
-    const r = cur.dist * 0.92;
+    const r = cur.dist * 1.75;
     showCam.position.set(Math.sin(cur.az * 0.6) * r * 0.55, 1.2 + Math.sin(cur.el) * 3, SHOW_Z + r * 0.9);
-    showCam.lookAt(window.innerWidth <= 860 ? 0 : -1.2, -2.2, SHOW_Z);
+    showCam.lookAt(window.innerWidth <= 860 ? 0 : -1.2, -1.5, SHOW_Z);
     renderer.render(show, showCam);
   }
   requestAnimationFrame(frame);
