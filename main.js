@@ -101,6 +101,16 @@ const shadowTex = (() => {
 })();
 const contact = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 4.4), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 1 }));
 contact.rotation.x = -Math.PI / 2; contact.position.y = 0.008; contact.renderOrder = 1; studio.add(contact);
+const poolTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 10, 128, 128, 126);
+  grd.addColorStop(0, 'rgba(150,175,205,0.40)'); grd.addColorStop(0.45, 'rgba(120,145,180,0.16)'); grd.addColorStop(1, 'rgba(120,145,180,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = 0.004; studio.add(pool);
 
 /* ---------- car ---------- */
 function extrude(pts, depth, bevel) {
