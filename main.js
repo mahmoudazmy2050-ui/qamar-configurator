@@ -114,7 +114,7 @@ function extrude(pts, depth, bevel) {
 }
 
 const paintMat = new THREE.MeshPhysicalMaterial({ color: PAINTS[0].hex, metalness: 0.72, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.15 });
-const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x070b10, metalness: 0.9, roughness: 0.06, envMapIntensity: 1.5 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x04070b, metalness: 0.35, roughness: 0.14, envMapIntensity: 0.55 });
 const trimMat = new THREE.MeshStandardMaterial({ color: 0x14181d, metalness: 0.8, roughness: 0.42 });
 const tyreMat = new THREE.MeshStandardMaterial({ color: 0x0c0e11, metalness: 0.1, roughness: 0.85 });
 const rimMat = new THREE.MeshStandardMaterial({ color: 0xcfd6dd, metalness: 1.0, roughness: 0.22 });
@@ -143,7 +143,7 @@ function buildCar(m) {
   const rimGeo = new THREE.CylinderGeometry(m.wheelR * 0.62, m.wheelR * 0.62, m.wheelR * 0.42, 24);
   rimGeo.rotateX(Math.PI / 2);
   const spokeGeo = new THREE.BoxGeometry(m.wheelR * 0.56, m.wheelR * 0.07, m.wheelR * 0.16);
-  const xw = m.wheelbase / 2, zw = m.width / 2 - 0.02;
+  const xw = m.wheelbase / 2, zw = m.width / 2 + 0.015;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const w = new THREE.Group();
     w.add(new THREE.Mesh(tyreGeo, tyreMat));
@@ -155,6 +155,11 @@ function buildCar(m) {
     }
     w.position.set(sx * xw, m.wheelR, sz * zw);
     g.add(w);
+    // wheel arch ring so the wheel reads as sitting in a body, not stuck on
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(m.wheelR * 1.06, 0.045, 8, 20, Math.PI), trimMat);
+    arch.position.set(sx * xw, m.wheelR, sz * (m.width / 2 - 0.01));
+    arch.rotation.y = Math.PI / 2;
+    g.add(arch);
   }
   // sill / diffuser hint
   const sill = new THREE.Mesh(new THREE.BoxGeometry(m.wheelbase * 0.98, 0.1, m.width * 0.9), trimMat);
