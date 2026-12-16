@@ -166,10 +166,11 @@ const sections = [...document.querySelectorAll('[data-scene]')].map((el) => ({
   el2: parseFloat(el.dataset.el),
   dist: parseFloat(el.dataset.dist),
   look: parseFloat(el.dataset.look),
+  lookx: parseFloat(el.dataset.lookx || '-1.55'),
   paint: parseInt(el.dataset.paint, 10) || 0
 }));
 
-let cur = { az: sections[0].az, el: sections[0].el2, dist: sections[0].dist, look: sections[0].look };
+let cur = { az: sections[0].az, el: sections[0].el2, dist: sections[0].dist, look: sections[0].look, lookx: sections[0].lookx };
 let target = sections[0];
 let sceneMix = 0;               // 0 studio → 1 showroom
 const paintColor = new THREE.Color(PAINTS[0].hex);
@@ -248,6 +249,7 @@ function frame() {
   cur.el += (target.el2 - cur.el) * k;
   cur.dist += (target.dist - cur.dist) * k;
   cur.look += (target.look - cur.look) * k;
+  cur.lookx += (target.lookx - cur.lookx) * k;
 
   targetColor.set(PAINTS[target.paint] ? PAINTS[target.paint].hex : PAINTS[0].hex);
   paintColor.lerp(targetColor, k);
@@ -266,12 +268,14 @@ function frame() {
     const cy = Math.sin(cur.el) * r + 1.1;
     studioCam.position.set(cx, cy, cz);
     camTarget.y += (cur.look - camTarget.y) * k;
+    const lx = window.innerWidth <= 860 ? 0 : cur.lookx;
+    camTarget.x += (lx - camTarget.x) * k;
     studioCam.lookAt(camTarget);
     renderer.render(studio, studioCam);
   } else {
     const r = cur.dist * 0.92;
     showCam.position.set(Math.sin(cur.az * 0.6) * r * 0.55, 1.2 + Math.sin(cur.el) * 3, SHOW_Z + r * 0.9);
-    showCam.lookAt(0, -2.2, SHOW_Z);
+    showCam.lookAt(window.innerWidth <= 860 ? 0 : -1.2, -2.2, SHOW_Z);
     renderer.render(show, showCam);
   }
   requestAnimationFrame(frame);

@@ -39,6 +39,10 @@
   nav a.live:hover{background:rgba(127,231,255,.1)}
   #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:30}
 
+  #scrim{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(100deg, rgba(8,9,12,.95) 0%, rgba(8,9,12,.86) 30%, rgba(8,9,12,.35) 52%, rgba(8,9,12,0) 70%)}
+  .card{background:rgba(9,11,15,.88);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,26px);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:1000px;margin:0 auto}
   main{position:relative;z-index:2}
 
   /* ---------- shared type ---------- */
@@ -57,7 +61,7 @@
   .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(22px,3vw,38px)}
   .tags span{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
     border:1px solid var(--line);border-radius:999px;padding:7px 12px}
-  .concept{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-family:var(--mono);font-size:9.5px;
+  .concept{width:max-content;display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-family:var(--mono);font-size:9.5px;
     letter-spacing:.18em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(127,231,255,.32);
     border-radius:999px;padding:7px 12px}
   .concept i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
@@ -83,8 +87,8 @@
   .modelsec h2{font-size:clamp(38px,6.4vw,96px);letter-spacing:-.045em}
   .modelsec .sub{color:var(--dim);font-size:clamp(13px,1.1vw,16px);letter-spacing:.02em;margin:10px 0 0}
   .modelsec p.copy{color:var(--dim);font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.75;margin:24px 0 0;max-width:44ch}
-  .kpis{display:flex;gap:clamp(18px,3vw,42px);margin:30px 0 0;flex-wrap:wrap}
-  .kpis div{border-top:1px solid var(--line);padding-top:12px;min-width:78px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,22px);margin:30px 0 0;max-width:420px}
+  .kpis div{border-top:1px solid var(--line);padding-top:12px}
   .kpis dt{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dimmer);margin:0 0 7px}
   .kpis dd{margin:0;font-size:clamp(17px,1.6vw,22px);font-weight:600;letter-spacing:-.01em}
   .paintrow{display:flex;align-items:center;gap:10px;margin-top:26px}
@@ -116,7 +120,7 @@
   .steps li b{display:block;color:var(--paper);font-weight:600;margin-bottom:4px}
 
   /* spec table */
-  .spectable{width:100%;border-collapse:collapse;max-width:920px;margin:34px auto 0}
+  .spectable{width:100%;border-collapse:collapse;max-width:920px;margin:0 auto}
   .spectable th,.spectable td{text-align:left;padding:16px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
   .spectable th{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dimmer);font-weight:400}
   .spectable td:first-child{color:var(--paper);font-weight:600;letter-spacing:-.01em}
@@ -158,6 +162,8 @@
     .gallery .grid{grid-template-columns:1fr 1fr}
     .gallery figure:first-child{grid-column:1 / -1}
     .spectable th,.spectable td{padding:12px 8px;font-size:12.5px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #scrim{background:linear-gradient(to bottom, rgba(8,9,12,0) 0%, rgba(8,9,12,.55) 38%, rgba(8,9,12,.95) 62%)}
     nav{gap:12px;font-size:9px;letter-spacing:.12em}
     nav a:nth-child(2),nav a:nth-child(3){display:none}
   }
@@ -166,6 +172,7 @@
 <body>
 <div id="progress"></div>
 <canvas id="gl"></canvas>
+<div id="scrim"></div>
 <div class="vignette"></div>
 <div class="grain"></div>
 
@@ -183,7 +190,8 @@
   <!-- HERO -->
   <section class="hero" id="top" data-scene="studio" data-az="-0.62" data-el="0.12" data-dist="10.4" data-paint="0" data-look="0.78">
     <p class="label">Case study <b>/</b> 2026 <b>/</b> concept</p>
-    <h1>QAMAR<em>A realtime 3D configurator, built in the open. One car modelled in Blender, one scene in three.js — no video, no baked frames. Scroll to move it through the scenes.</em></h1>
+    <h1>QAMAR</h1>
+    <p class="lede">A realtime 3D configurator, built in the open. One car modelled in Blender, one scene in three.js — no video, no baked frames. Scroll to move it through the scenes.</p>
     <div class="tags"><span>Blender</span><span>three.js</span><span>WebGL</span><span>glTF</span><span>Static hosting</span></div>
     <div class="concept"><i></i> Concept demo · not a real product</div>
     <div class="cue"><span></span>Scroll</div>
@@ -226,7 +234,7 @@
   </section>
 
   <section class="block modelsec" id="q2" data-scene="studio" data-az="0.28" data-el="0.04" data-dist="10.0" data-paint="3" data-look="0.74">
-    <div class="split right">
+    <div class="split">
       <div class="col-text reveal">
         <p class="num">02 / 03</p>
         <h2>Q2</h2>
@@ -301,7 +309,8 @@
     <div style="max-width:1500px;margin:0 auto">
       <p class="label reveal">3D-WebGL <b>/</b> the numbers</p>
       <h2 class="reveal" style="font-size:clamp(26px,3.4vw,48px);max-width:22ch">One body, three trims, one draw call per material.</h2>
-      <table class="spectable reveal">
+      <div class="card reveal" style="margin-top:34px">
+      <table class="spectable">
         <thead><tr><th>Trim</th><th>Body</th><th>Power</th><th>0–100</th><th>Range</th><th>Drive</th></tr></thead>
         <tbody>
           <tr><td>Q1</td><td>Coupé</td><td>470 kW</td><td>2.9 s</td><td>520 km</td><td>AWD</td></tr>
@@ -309,9 +318,10 @@
           <tr><td>Q3</td><td>SUV</td><td>520 kW</td><td>4.1 s</td><td>610 km</td><td>AWD</td></tr>
         </tbody>
       </table>
-      <p class="reveal" style="color:var(--dimmer);font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:20px">
+      <p style="color:var(--dimmer);font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:20px">
         Illustrative figures. One body is modelled; the three trims are paint and stance studies.
       </p>
+      </div>
     </div>
   </section>
 
@@ -352,6 +362,6 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }
 </script>
-<script type="module" src="./main.js?v=20"></script>
+<script type="module" src="./main.js?v=21"></script>
 </body>
 </html>
