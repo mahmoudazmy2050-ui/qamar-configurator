@@ -183,6 +183,7 @@ const ringMat = new THREE.MeshBasicMaterial({ color: 0x7fd8ee });
 const glowMat = new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.22 });
 const TUNNEL_LEN = 92, RINGS = 34;
 for (let i = 0; i < RINGS; i++) {
+  if (i > 30) continue;               // keep the mouth of the tunnel clear for the arrival shot
   const t = i / (RINGS - 1);
   const r = 3.5 - 1.5 * t;
   const z = -i * (TUNNEL_LEN / RINGS) - 2;
@@ -333,7 +334,7 @@ function frame() {
   if (view === 'showroom') {
     if (flying) { flyT = Math.min(1, flyT + dt / 7.5); if (flyT >= 1) flying = 0; }
     const e = flyT < 0.85 ? Math.pow(flyT / 0.85, 1.3) : 1;
-    const z = -e * (TUNNEL_LEN - 6);
+    const z = -e * (TUNNEL_LEN - 3);
     showCam.position.set(Math.sin(flyT * 2.4) * 0.5, -1.2 + Math.sin(flyT * 3.1) * 0.25, z);
     showCam.lookAt(0, -1.6, SHOW_Z);
     if (showCar) showCar.rotation.y = Math.PI * 0.12 + Math.sin(performance.now() * 0.0002) * 0.25;
