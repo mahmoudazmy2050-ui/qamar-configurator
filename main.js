@@ -123,7 +123,7 @@ const headMat = new THREE.MeshBasicMaterial({ color: 0xf2fbff });
 const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2f4d });
 
 let carProto = null;
-new GLTFLoader().load('./car.glb', (g) => {
+new GLTFLoader().load('./car.glb?v=2', (g) => {
   const proto = g.scene;
   proto.traverse((o) => {
     if (!o.isMesh) return;
