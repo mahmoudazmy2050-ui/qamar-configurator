@@ -289,8 +289,8 @@
           <header><b>Blender</b><span>clay · cycles</span></header>
           <div class="media">
             <!-- CLIP SLOT: drop clay-loop.mp4 beside index.html and the poster is replaced automatically. -->
-            <video id="clayClip" poster="./clay.png" muted loop playsinline autoplay preload="none">
-              <source src="./clay-loop.mp4" type="video/mp4" />
+            <video id="clayClip" poster="./clay.png?v=2" muted loop playsinline autoplay preload="none">
+              <source src="./clay-loop.mp4?v=2" type="video/mp4" />
             </video>
             <span class="clipbadge">Clay pass</span>
           </div>
@@ -335,7 +335,7 @@
       <div class="grid reveal">
         <figure><img src="./side.png" alt="Clay side view of the car" /><figcaption>Side · clay</figcaption></figure>
         <figure><img src="./front.png" alt="Three quarter view of the car" /><figcaption>Three quarter</figcaption></figure>
-        <figure><img src="./clay.png" alt="Clay render of the car" /><figcaption>Clay pass · Cycles</figcaption></figure>
+        <figure><img src="./clay.png?v=2" alt="Clay render of the car" /><figcaption>Clay pass · Cycles</figcaption></figure>
       </div>
     </div>
   </section>
@@ -364,7 +364,7 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }
 </script>
-<script type="module" src="./main.js?v=28"></script>
+<script type="module" src="./main.js?v=29"></script>
 <script>
 addEventListener('load', () => {
   document.querySelectorAll('video[autoplay]').forEach(v => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); });
