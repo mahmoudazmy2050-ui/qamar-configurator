@@ -141,69 +141,19 @@ new GLTFLoader().load('./car%20(2).glb', (g) => {
 
 let car = new THREE.Group();
 studio.add(car);
-const disposable = [];
 
 function buildCar(m) {
-  if (carProto) {
-    const g = carProto.clone(true);
-    const k = m.glbScale || 1;
-    g.scale.setScalar(k);
-    g.position.y = 0; g.position.x = 0; g.position.z = 0;
-    g.updateMatrixWorld(true);
-    const bb = new THREE.Box3().setFromObject(g);
-    g.position.y = -bb.min.y;                 // sit the tyres exactly on the floor
-    g.position.x = -(bb.min.x + bb.max.x) / 2; // centre it on the origin
-    g.position.z = -(bb.min.z + bb.max.z) / 2;
-    return g;
-  }
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(extrude(m.profile, m.width, 0.075), paintMat);
-  g.add(body);
-  const glass = new THREE.Mesh(extrude(m.glass, m.width * 1.012, 0.015), glassMat);
-  g.add(glass);
-  // light bars
-  const nose = Math.min(...m.profile.map(p => p[0]));
-  const tail = Math.max(...m.profile.map(p => p[0]));
-  const headBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.075, m.width * 0.62), headMat);
-  headBar.position.set(nose + 0.16, 0.72, 0); g.add(headBar);
-  const tailBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, m.width * 0.66), tailMat);
-  tailBar.position.set(tail - 0.14, 0.78, 0); g.add(tailBar);
-  // wheels
-  const tyreGeo = new THREE.TorusGeometry(m.wheelR * 0.74, m.wheelR * 0.26, 12, 28);
-  const rimGeo = new THREE.CylinderGeometry(m.wheelR * 0.62, m.wheelR * 0.62, m.wheelR * 0.42, 24);
-  rimGeo.rotateX(Math.PI / 2);
-  const spokeGeo = new THREE.BoxGeometry(m.wheelR * 0.56, m.wheelR * 0.07, m.wheelR * 0.16);
-  const xw = m.wheelbase / 2, zw = m.width / 2 + 0.015;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const w = new THREE.Group();
-    w.add(new THREE.Mesh(tyreGeo, tyreMat));
-    w.add(new THREE.Mesh(rimGeo, rimMat));
-    for (let i = 0; i < 5; i++) {
-      const sp = new THREE.Mesh(spokeGeo, rimMat);
-      sp.rotation.z = (i / 5) * Math.PI * 2;
-      w.add(sp);
-    }
-    w.position.set(sx * xw, m.wheelR, sz * zw);
-    g.add(w);
-    // wheel arch ring so the wheel reads as sitting in a body, not stuck on
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(m.wheelR * 1.06, 0.045, 8, 20, Math.PI), trimMat);
-    arch.position.set(sx * xw, m.wheelR, sz * (m.width / 2 - 0.01));
-    arch.rotation.y = Math.PI / 2;
-    g.add(arch);
-  }
-  // sill / diffuser hint
-  const sill = new THREE.Mesh(new THREE.BoxGeometry(m.wheelbase * 0.98, 0.1, m.width * 0.9), trimMat);
-  sill.position.set(0, 0.3, 0); g.add(sill);
+  if (!carProto) return new THREE.Group();
+  const g = carProto.clone(true);
+  g.scale.setScalar(m.glbScale || 1);
+  g.position.set(0, 0, 0);
+  g.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(g);
+  g.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
   return g;
 }
 
-function setCar(m) {
-  studio.remove(car);
-  car.traverse(o => { if (o.isMesh && o.geometry && !disposable.includes(o.geometry)) o.geometry.dispose(); });
-  car = buildCar(m);
-  studio.add(car);
-  contact.scale.set(m.wheelbase / 2.6, 1, 1);
-}
+let showCar = null;
 
 /* ---------- showroom scene ---------- */
 const show = new THREE.Scene();
@@ -236,14 +186,24 @@ for (let i = 0; i < RINGS; i++) {
 }
 const showFloor = new THREE.Mesh(new THREE.PlaneGeometry(90, 240), new THREE.MeshStandardMaterial({ color: 0x05080c, metalness: 0.95, roughness: 0.12, envMapIntensity: 1.1 }));
 showFloor.rotation.x = -Math.PI / 2; showFloor.position.y = -3.6; show.add(showFloor);
-const showCar = buildCar(MODELS[0]);
-showCar.position.set(0, -3.6 + 0.02, -TUNNEL_LEN - 6);
-showCar.rotation.y = Math.PI * 0.12;
-show.add(showCar);
 const showKey = new THREE.PointLight(0xbfe9ff, 90, 60, 2); showKey.position.set(0, 6, -TUNNEL_LEN - 4); show.add(showKey);
 const showKey2 = new THREE.PointLight(0xff6f9a, 40, 50, 2); showKey2.position.set(7, 3, -TUNNEL_LEN + 6); show.add(showKey2);
 const platform = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, 0.25, 48), new THREE.MeshStandardMaterial({ color: 0x0b0f14, metalness: 0.9, roughness: 0.25 }));
 platform.position.set(0, -3.72, -TUNNEL_LEN - 6); show.add(platform);
+
+const SHOW_Y = -3.6 + 0.02, SHOW_Z = -TUNNEL_LEN - 6;
+
+function setCar(m) {
+  studio.remove(car);
+  car = buildCar(m);
+  studio.add(car);
+  contact.scale.set(m.wheelbase / 2.6, 1, 1);
+  if (showCar) show.remove(showCar);
+  showCar = buildCar(m);
+  showCar.position.set(0, SHOW_Y, SHOW_Z);
+  showCar.rotation.y = Math.PI * 0.12;
+  show.add(showCar);
+}
 
 /* ---------- state ---------- */
 let activeModel = MODELS[0];
@@ -366,7 +326,7 @@ function frame() {
     const z = -e * (TUNNEL_LEN + 4);
     showCam.position.set(Math.sin(flyT * 2.4) * 0.5, -1.6 + Math.sin(flyT * 3.1) * 0.25, z);
     showCam.lookAt(0, -1.4, z - 12);
-    showCar.rotation.y = Math.PI * 0.12 + Math.sin(performance.now() * 0.0002) * 0.25;
+    if (showCar) showCar.rotation.y = Math.PI * 0.12 + Math.sin(performance.now() * 0.0002) * 0.25;
     renderer.render(show, showCam);
   } else {
     renderer.render(studio, studioCam);
