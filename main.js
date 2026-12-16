@@ -148,7 +148,7 @@ const showKey2 = new THREE.PointLight(0xff6f9a, 55, 50, 2); showKey2.position.se
 const showFill = new THREE.PointLight(0xffffff, 80, 46, 2); showFill.position.set(-5, 2.5, -TUNNEL_LEN + 3); show.add(showFill);
 const platform = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.25, 48),
   new THREE.MeshStandardMaterial({ color: 0x070a0d, metalness: 0.6, roughness: 0.5 }));
-platform.position.set(0, -3.72, -TUNNEL_LEN - 6); show.add(platform);
+platform.position.set(0, -3.72, -TUNNEL_LEN - 6); // platform hidden: its lit rim read as a pale disc under the specs card
 
 const SHOW_Y = -3.58, SHOW_Z = -TUNNEL_LEN - 6;
 let showCar = new THREE.Group();
