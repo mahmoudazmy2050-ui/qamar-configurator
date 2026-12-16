@@ -169,8 +169,8 @@ const glowTex = (() => {
   g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
-const ringMat = new THREE.MeshBasicMaterial({ color: 0xa8f0ff });
-const glowMat = new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.85 });
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x7fd8ee });
+const glowMat = new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.22 });
 const TUNNEL_LEN = 92, RINGS = 34;
 for (let i = 0; i < RINGS; i++) {
   const t = i / (RINGS - 1);
@@ -181,7 +181,7 @@ for (let i = 0; i < RINGS; i++) {
   ring.rotation.z = Math.PI / 6;
   show.add(ring);
   const gl = new THREE.Sprite(glowMat);
-  gl.scale.setScalar(r * 1.5); gl.position.set(0, 0, z - 0.2);
+  gl.scale.setScalar(r * 0.95); gl.position.set(0, 0, z - 0.2);
   show.add(gl);
 }
 const showFloor = new THREE.Mesh(new THREE.PlaneGeometry(90, 240), new THREE.MeshStandardMaterial({ color: 0x05080c, metalness: 0.95, roughness: 0.12, envMapIntensity: 1.1 }));
