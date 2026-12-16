@@ -80,6 +80,8 @@
   .statement h2{font-size:clamp(26px,4vw,58px);line-height:1.04;letter-spacing:-.035em;max-width:15ch}
   .statement .body{color:var(--dim);font-size:clamp(14px,1.1vw,16px);line-height:1.75;max-width:min(44ch,460px)}
   .statement .body p{margin:0 0 18px}
+  .stackwrap{max-width:min(44ch,470px)}
+  .stackwrap .body{margin-top:24px}
 
   /* model sections */
   .modelsec{min-height:96svh;display:flex;align-items:center}
@@ -198,13 +200,13 @@
   </section>
 
   <!-- FULL STACK -->
-  <section class="block statement" id="stack" data-scene="studio" data-az="0.42" data-el="0.06" data-dist="9.6" data-paint="0" data-look="0.72">
-    <div class="split">
-      <div class="col-text reveal">
+  <section class="block statement" id="stack" data-scene="studio" data-az="0.42" data-el="0.06" data-dist="10.6" data-paint="0" data-look="0.72" data-lookx="-1.9">
+    <div class="stackwrap">
+      <div class="reveal">
         <p class="label">Full Stack</p>
         <h2>Everything on this page is generated, not recorded.</h2>
       </div>
-      <div class="col-text reveal">
+      <div class="reveal">
         <div class="body">
           <p>The car is a real mesh. It was modelled in Blender from a scripted loft, cut with boolean wheel arches, then exported as a single glTF file — body, glass, wheels, lights, one shared paint material.</p>
           <p>This page loads that file once and renders it with three.js: a studio environment built from lights and a floor, a metal-clearcoat paint shader the swatches drive, and a second scene — the neon tunnel — for the reveal.</p>
@@ -215,7 +217,7 @@
   </section>
 
   <!-- MODELS -->
-  <section class="block modelsec" id="q1" data-scene="studio" data-az="-0.95" data-el="0.10" data-dist="9.2" data-paint="0" data-look="0.74">
+  <section class="block modelsec" id="q1" data-scene="studio" data-az="-0.95" data-el="0.10" data-dist="10.2" data-paint="0" data-look="0.74" data-lookx="-2.05">
     <div class="split">
       <div class="col-text reveal">
         <p class="num">01 / 03</p>
@@ -233,7 +235,7 @@
     </div>
   </section>
 
-  <section class="block modelsec" id="q2" data-scene="studio" data-az="0.28" data-el="0.04" data-dist="10.0" data-paint="3" data-look="0.74">
+  <section class="block modelsec" id="q2" data-scene="studio" data-az="0.28" data-el="0.04" data-dist="11.0" data-paint="3" data-look="0.74" data-lookx="-2.05">
     <div class="split">
       <div class="col-text reveal">
         <p class="num">02 / 03</p>
@@ -251,7 +253,7 @@
     </div>
   </section>
 
-  <section class="block modelsec" id="q3" data-scene="studio" data-az="1.02" data-el="0.16" data-dist="10.6" data-paint="4" data-look="0.86">
+  <section class="block modelsec" id="q3" data-scene="studio" data-az="1.02" data-el="0.16" data-dist="11.6" data-paint="4" data-look="0.86" data-lookx="-2.05">
     <div class="split">
       <div class="col-text reveal">
         <p class="num">03 / 03</p>
@@ -270,7 +272,7 @@
   </section>
 
   <!-- MADE WITH -->
-  <section class="block made" id="made" data-scene="studio" data-az="-1.35" data-el="0.20" data-dist="11.2" data-paint="0" data-look="0.80">
+  <section class="block made" id="made" data-scene="studio" data-az="-1.35" data-el="0.20" data-dist="12.2" data-paint="0" data-look="0.80" data-lookx="-2.05">
     <div class="split">
       <div class="col-text reveal">
         <p class="label">UI-UX <b>/</b> how it was made</p>
@@ -362,6 +364,6 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }
 </script>
-<script type="module" src="./main.js?v=22"></script>
+<script type="module" src="./main.js?v=23"></script>
 </body>
 </html>
