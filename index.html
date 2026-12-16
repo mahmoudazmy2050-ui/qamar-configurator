@@ -55,7 +55,7 @@
   /* ---------- hero ---------- */
   .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
     padding:calc(var(--pad) * 2.6) var(--pad) calc(var(--pad) * 1.4);position:relative}
-  .hero h1{font-size:clamp(56px,15vw,210px);letter-spacing:-.055em;line-height:.82}
+  .hero h1{font-size:clamp(50px,12.2vw,182px);letter-spacing:-.055em;line-height:.84}
   .hero h1 em{font-style:normal;display:block;font-size:clamp(15px,1.55vw,22px);letter-spacing:.02em;line-height:1.35;
     font-weight:400;color:var(--dim);margin-top:clamp(14px,2vw,26px);max-width:34ch}
   .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(22px,3vw,38px)}
@@ -71,14 +71,14 @@
 
   /* ---------- generic section shell ---------- */
   section.block{padding:clamp(90px,14vh,190px) var(--pad);position:relative}
-  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(28px,5vw,90px);align-items:start;
+  .split{display:grid;grid-template-columns:minmax(0,min(46vw,560px)) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start;
     max-width:1500px;margin:0 auto}
   .split.right{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
-  .col-text{max-width:52ch}
+  .col-text{max-width:min(46ch,480px)}
 
   /* statement */
-  .statement h2{font-size:clamp(26px,4.2vw,62px);line-height:1.04;letter-spacing:-.035em;max-width:20ch}
-  .statement .body{color:var(--dim);font-size:clamp(14px,1.1vw,16px);line-height:1.75;max-width:52ch}
+  .statement h2{font-size:clamp(26px,4vw,58px);line-height:1.04;letter-spacing:-.035em;max-width:15ch}
+  .statement .body{color:var(--dim);font-size:clamp(14px,1.1vw,16px);line-height:1.75;max-width:min(44ch,460px)}
   .statement .body p{margin:0 0 18px}
 
   /* model sections */
@@ -86,7 +86,7 @@
   .modelsec .num{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--accent);margin:0 0 14px}
   .modelsec h2{font-size:clamp(38px,6.4vw,96px);letter-spacing:-.045em}
   .modelsec .sub{color:var(--dim);font-size:clamp(13px,1.1vw,16px);letter-spacing:.02em;margin:10px 0 0}
-  .modelsec p.copy{color:var(--dim);font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.75;margin:24px 0 0;max-width:44ch}
+  .modelsec p.copy{color:var(--dim);font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.75;margin:24px 0 0;max-width:min(38ch,400px)}
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,22px);margin:30px 0 0;max-width:420px}
   .kpis div{border-top:1px solid var(--line);padding-top:12px}
   .kpis dt{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--dimmer);margin:0 0 7px}
@@ -362,6 +362,6 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }
 </script>
-<script type="module" src="./main.js?v=21"></script>
+<script type="module" src="./main.js?v=22"></script>
 </body>
 </html>
