@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#gl');
@@ -121,11 +122,35 @@ const rimMat = new THREE.MeshStandardMaterial({ color: 0xcfd6dd, metalness: 1.0,
 const headMat = new THREE.MeshBasicMaterial({ color: 0xf2fbff });
 const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2f4d });
 
+let carProto = null;
+new GLTFLoader().load('./car.glb', (g) => {
+  const proto = g.scene;
+  proto.traverse((o) => {
+    if (!o.isMesh) return;
+    const mn = (o.material && o.material.name) || '';
+    if (mn === 'paint') o.material = paintMat;
+    else if (mn === 'glass') o.material = glassMat;
+    o.castShadow = false; o.receiveShadow = false;
+  });
+  const box = new THREE.Box3().setFromObject(proto);
+  const size = new THREE.Vector3(); box.getSize(size);
+  proto.userData.len = size.x; proto.userData.minY = box.min.y;
+  carProto = proto;
+  setCar(activeModel);
+}, undefined, (e) => console.warn('car.glb not loaded, keeping procedural car', e));
+
 let car = new THREE.Group();
 studio.add(car);
 const disposable = [];
 
 function buildCar(m) {
+  if (carProto) {
+    const g = carProto.clone(true);
+    const k = m.glbScale || 1;
+    g.scale.setScalar(k);
+    g.position.y = -carProto.userData.minY * k;
+    return g;
+  }
   const g = new THREE.Group();
   const body = new THREE.Mesh(extrude(m.profile, m.width, 0.075), paintMat);
   g.add(body);
